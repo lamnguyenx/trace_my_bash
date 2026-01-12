@@ -4,7 +4,7 @@ This tool helps profile and generate Chrome-trace-compatible traces for bash she
 
 ## Script Overview
 
-### `profile_bash.py` (Python Script)
+### `trace_my_bash.py` (Python Script)
 Generates a detailed Chrome-trace JSON file from bash startup, analyzes it for bottlenecks, and saves both the trace and analysis to timestamped files, compatible with `chrome://tracing` or [ui.perfetto.dev](https://ui.perfetto.dev).
 
 - **What it does**: Runs a traced bash session, captures timestamps for each command via xtrace, converts to JSON events, analyzes the top slowest events, and saves everything.
@@ -16,9 +16,9 @@ Generates a detailed Chrome-trace JSON file from bash startup, analyzes it for b
 
 ## Usage
 
-### Using `profile_bash.py`
-1. Make the script executable (optional): `chmod +x profile_bash.py`
-2. Run it: `./profile_bash.py` or `python3 profile_bash.py`
+### Using `trace_my_bash.py`
+1. Make the script executable (optional): `chmod +x trace_my_bash.py`
+2. Run it: `./trace_my_bash.py` or `python3 trace_my_bash.py`
 3. It will create the `exp/traces/` directory if it doesn't exist and output timestamped files there.
 4. Visualize the trace:
    - Open [ui.perfetto.dev](https://ui.perfetto.dev) in a browser.
