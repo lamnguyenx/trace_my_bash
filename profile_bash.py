@@ -1,10 +1,13 @@
+#!/usr/bin/env python3
 import sys
 import json
 import subprocess
 import re
+import os
+import datetime
 
 # This script runs bash with a specific PS4 format to capture timing
-# and converts it to the Chrome Trace Event Format.
+# and converts it to the Chrome Trace Event Format, then analyzes it.
 
 def profile_bash(output_file="trace.json"):
     # PS4 format: +++<timestamp_in_seconds>+++
@@ -73,5 +76,44 @@ def profile_bash(output_file="trace.json"):
     print(f"Success! Trace saved to {output_file}")
     print("Open 'https://ui.perfetto.dev' and drag the file there to analyze.")
 
+def analyze_trace(trace_file="trace.json"):
+    try:
+        with open(trace_file) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return f"Error: {trace_file} not found."
+    except json.JSONDecodeError:
+        return f"Error: {trace_file} is not valid JSON."
+
+    events = data.get("traceEvents", [])
+    if not events:
+        return "No events found in trace."
+
+    # Sort by duration descending
+    sorted_events = sorted(events, key=lambda x: x['dur'], reverse=True)
+
+    total_time = sum(e['dur'] for e in events) / 1000000  # to seconds
+
+    output = []
+    output.append("Bash Startup Trace Analysis")
+    output.append(f"Total events: {len(events)}")
+    output.append(f"Total startup time: {total_time:.2f} seconds")
+    output.append("\nTop 10 slowest events:")
+    output.append("-" * 50)
+
+    for i, e in enumerate(sorted_events[:10], 1):
+        dur_ms = e['dur'] / 1000
+        name = e['name'][:60]  # Truncate long names
+        output.append(f"{i}. {name} - {dur_ms:.2f} ms")
+
+    return "\n".join(output)
+
 if __name__ == "__main__":
-    profile_bash()
+    timeslug = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    os.makedirs("exp/traces", exist_ok=True)
+    output_file = f"exp/traces/{timeslug}-trace.json"
+    profile_bash(output_file)
+    analysis = analyze_trace(output_file)
+    print(analysis)
+    with open(f"exp/traces/{timeslug}-trace-analysis.md", 'w') as f:
+        f.write(analysis)

@@ -1,50 +1,30 @@
-# Bash Startup Profiling Tools
+# Bash Startup Profiling Tool
 
-These tools help profile and generate Chrome-trace-compatible traces for bash shell startup performance, allowing you to pinpoint what's causing slowness (e.g., slow sourcing of ~/.bashrc, expensive commands, or external tool calls).
+This tool helps profile and generate Chrome-trace-compatible traces for bash shell startup performance, allowing you to pinpoint what's causing slowness (e.g., slow sourcing of ~/.bashrc, expensive commands, or external tool calls).
 
-## Scripts Overview
+## Script Overview
 
-### 1. `profile_bash.py` (Python Script)
-Generates a detailed Chrome-trace JSON file from bash startup, compatible with `chrome://tracing` or [ui.perfetto.dev](https://ui.perfetto.dev).
+### `profile_bash.py` (Python Script)
+Generates a detailed Chrome-trace JSON file from bash startup, analyzes it for bottlenecks, and saves both the trace and analysis to timestamped files, compatible with `chrome://tracing` or [ui.perfetto.dev](https://ui.perfetto.dev).
 
-- **What it does**: Runs a traced bash session, captures timestamps for each command via xtrace, and converts to JSON events.
-- **Output**: `trace.json` with timeline of commands and durations.
+- **What it does**: Runs a traced bash session, captures timestamps for each command via xtrace, converts to JSON events, analyzes the top slowest events, and saves everything.
+- **Output**:
+  - `exp/traces/<timestamp>-trace.json` with timeline of commands and durations.
+  - `exp/traces/<timestamp>-trace-analysis.md` with summary of total time and top 10 slowest events.
+  - Console output of the analysis.
 - **Requirements**: Python 3, bash with `EPOCHREALTIME` support (bash 5.0+).
-
-### 2. `quick_profile.sh` (Bash Script)
-Quick manual profiling without JSON generation.
-
-- **What it does**: Prints timestamps for each command during startup to stdout.
-- **Output**: Console output with timestamps; manually scan for slow spots.
-- **Requirements**: Bash with `date` command.
-
-### 3. `analyze_bash_x_trace_json.py` (Python Script)
-Analyzes the generated `trace.json` to show top slowest events.
-
-- **What it does**: Loads `trace.json`, sorts events by duration, and prints summary with top 10 bottlenecks.
-- **Output**: Console summary of total time and slowest commands.
-- **Requirements**: Python 3, generated `trace.json`.
 
 ## Usage
 
 ### Using `profile_bash.py`
 1. Make the script executable (optional): `chmod +x profile_bash.py`
-2. Run it: `python3 profile_bash.py`
-3. It will output `trace.json` in the current directory.
-4. Visualize:
+2. Run it: `./profile_bash.py` or `python3 profile_bash.py`
+3. It will create the `exp/traces/` directory if it doesn't exist and output timestamped files there.
+4. Visualize the trace:
    - Open [ui.perfetto.dev](https://ui.perfetto.dev) in a browser.
-   - Drag and drop `trace.json` onto the page.
+   - Drag and drop the `<timestamp>-trace.json` file onto the page.
    - Alternatively, open Chrome and go to `chrome://tracing`, then load the file.
-
-### Using `quick_profile.sh`
-1. Make executable: `chmod +x quick_profile.sh`
-2. Run: `./quick_profile.sh`
-3. Review the console output for timestamps. Look for large gaps (e.g., from `0.123` to `2.456` indicates ~2 seconds delay).
-
-### Using `analyze_bash_x_trace_json.py`
-1. Run after generating `trace.json`: `python3 analyze_bash_x_trace_json.py`
-2. Optional: Specify custom trace file: `python3 analyze_bash_x_trace_json.py path/to/trace.json`
-3. Review the output for total startup time and top slowest events.
+5. Review the analysis in the console or the `.md` file for total startup time and top bottlenecks.
 
 ## What to Look For
 - **Long Bars/Events**: In the trace timeline, wider bars indicate slower commands. Common culprits:
